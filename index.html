@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Workout Plan</title>
+<style>
+  :root {
+    --bg: #121212;
+    --card: #1e1e1e;
+    --card-active: #252525;
+    --accent: #e091d2;
+    --accent2: #ff7043;
+    --green: #66bb6a;
+    --text: #e0e0e0;
+    --text-dim: #888;
+    --border: #333;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 12px;
+    padding-bottom: 80px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  h1 {
+    font-size: 1.4rem;
+    text-align: center;
+    padding: 16px 0 4px;
+    color: var(--accent);
+  }
+  .subtitle {
+    text-align: center;
+    color: var(--text-dim);
+    font-size: 0.85rem;
+    margin-bottom: 16px;
+  }
+  .day-card {
+    background: var(--card);
+    border-radius: 12px;
+    margin-bottom: 10px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    transition: border-color 0.2s;
+  }
+  .day-card.today { border-color: var(--accent); }
+  .day-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 16px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .day-header:active { background: var(--card-active); }
+  .day-name {
+    font-size: 1.1rem;
+    font-weight: 700;
+  }
+  .day-tag {
+    font-size: 0.75rem;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-weight: 600;
+  }
+  .tag-lower { background: #1a3a2c; color: #66bb6a; }
+  .tag-upper { background: #3a1a4c; color: #ce93d8; }
+  .tag-rest { background: #2a2a1a; color: #ffd54f; }
+  .today-badge {
+    font-size: 0.7rem;
+    background: var(--accent);
+    color: #000;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-weight: 700;
+    margin-left: 8px;
+  }
+  .day-body {
+    display: none;
+    padding: 0 16px 16px;
+  }
+  .day-card.open .day-body { display: block; }
+  .chevron {
+    font-size: 1.2rem;
+    color: var(--text-dim);
+    transition: transform 0.2s;
+  }
+  .day-card.open .chevron { transform: rotate(180deg); }
+  .section-label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin: 14px 0 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .section-label.lift { color: var(--accent); }
+  .exercise-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+  }
+  .exercise-table th {
+    text-align: left;
+    color: var(--text-dim);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    padding: 4px 6px;
+    border-bottom: 1px solid var(--border);
+  }
+  .exercise-table td {
+    padding: 8px 6px;
+    border-bottom: 1px solid #222;
+    vertical-align: top;
+  }
+  .exercise-table tr:last-child td { border-bottom: none; }
+  .exercise-name { font-weight: 600; }
+  .sets-reps { color: var(--accent); font-weight: 600; white-space: nowrap; }
+  .weight-col { color: #ffd54f; font-weight: 600; font-size: 0.82rem; white-space: nowrap; }
+  .rest-col { color: var(--text-dim); font-size: 0.8rem; white-space: nowrap; }
+  .note {
+    color: var(--text-dim);
+    font-size: 0.78rem;
+    font-style: italic;
+    margin-top: 8px;
+    line-height: 1.4;
+  }
+  .rest-content {
+    padding: 10px 0;
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+  .rest-content li {
+    list-style: none;
+    padding: 4px 0;
+  }
+  .rest-content li::before {
+    content: "- ";
+    color: var(--text-dim);
+  }
+  .overload-section {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 16px;
+    margin-top: 16px;
+    border: 1px solid var(--border);
+  }
+  .overload-section h2 {
+    font-size: 1rem;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+  .overload-section table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+  }
+  .overload-section th {
+    text-align: left;
+    color: var(--text-dim);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    padding: 4px 6px;
+    border-bottom: 1px solid var(--border);
+  }
+  .overload-section td {
+    padding: 6px;
+    border-bottom: 1px solid #222;
+  }
+  .nutrition-section {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 16px;
+    margin-top: 12px;
+    border: 1px solid var(--border);
+  }
+  .nutrition-section h2 {
+    font-size: 1rem;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+  .nutrition-section table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+  }
+  .nutrition-section th {
+    text-align: left;
+    color: var(--text-dim);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    padding: 4px 6px;
+    border-bottom: 1px solid var(--border);
+  }
+  .nutrition-section td {
+    padding: 6px;
+    border-bottom: 1px solid #222;
+  }
+</style>
+</head>
+<body>
+
+<h1>6-Day Upper/Lower Strength Plan</h1>
+<p class="subtitle">Equinox | Beginner | Bone Density + Muscle Building</p>
+
+<div id="days"></div>
+
+<div class="overload-section">
+  <h2>Progressive Overload</h2>
+  <table>
+    <tr><th>Phase</th><th>Weeks</th><th>Strategy</th></tr>
+    <tr><td>Learn</td><td>1-3</td><td>Same weight, master form</td></tr>
+    <tr><td>Volume</td><td>4-6</td><td>+1 set on compounds</td></tr>
+    <tr><td>Load</td><td>7+</td><td>+5 lbs barbell / +2.5 lbs DB</td></tr>
+  </table>
+  <p class="note">Deload every 4th week: drop weights 20%, keep reps. Never sacrifice form for weight.</p>
+</div>
+
+<div class="nutrition-section">
+  <h2>Nutrition Priorities</h2>
+  <table>
+    <tr><th>Nutrient</th><th>Target</th></tr>
+    <tr><td>Protein</td><td>0.8-1.0g per lb bodyweight</td></tr>
+    <tr><td>Calcium</td><td>1,200 mg/day</td></tr>
+    <tr><td>Vitamin D3</td><td>2,000-4,000 IU/day</td></tr>
+    <tr><td>Omega-3</td><td>2g EPA/DHA daily</td></tr>
+    <tr><td>Magnesium</td><td>300-400 mg before bed</td></tr>
+    <tr><td>Water</td><td>80+ oz/day</td></tr>
+  </table>
+  <p class="note">Don't go low-fat — fats support hormone production. Focus on complex carbs around training. Consult your doctor for personalized advice.</p>
+</div>
+
+<script>
+const days = [
+  {
+    name: "Monday",
+    dow: 1,
+    tag: "Lower A",
+    tagClass: "tag-lower",
+    focus: "Squat Strength",
+    exercises: [
+      ["Goblet Squat (warm-up)", "2 x 10", "60 sec", "15-20 lbs"],
+      ["Barbell Back Squat", "3 x 8", "2 min", "45-55 lbs"],
+      ["Dumbbell Romanian Deadlift", "3 x 10", "90 sec", "20 lbs ea"],
+      ["Walking Lunges (dumbbell)", "3 x 10/leg", "60 sec", "10-15 lbs ea"],
+      ["Lying Leg Curl Machine", "3 x 12", "60 sec", "30-40 lbs"],
+      ["Standing Calf Raise", "3 x 15", "45 sec", "40-50 lbs"],
+      ["Pallof Press (cable)", "3 x 10/side", "45 sec", "10-15 lbs"]
+    ]
+  },
+  {
+    name: "Tuesday",
+    dow: 2,
+    tag: "Upper A",
+    tagClass: "tag-upper",
+    focus: "Bench/Row Strength",
+    exercises: [
+      ["Dumbbell Bench Press (flat)", "3 x 8", "90 sec", "12-15 lbs ea"],
+      ["Seated Cable Row", "3 x 10", "90 sec", "30-40 lbs"],
+      ["Seated Dumbbell OHP", "3 x 8", "90 sec", "10-12 lbs ea"],
+      ["Lat Pulldown (wide grip)", "3 x 10", "60 sec", "40-50 lbs"],
+      ["Dumbbell Bicep Curl", "3 x 12", "45 sec", "8-10 lbs ea"],
+      ["Tricep Rope Pushdown", "3 x 12", "45 sec", "15-20 lbs"],
+      ["Face Pulls (cable)", "3 x 15", "45 sec", "10-15 lbs"]
+    ]
+  },
+  {
+    name: "Wednesday",
+    dow: 3,
+    tag: "Lower B",
+    tagClass: "tag-lower",
+    focus: "Deadlift/Glute Focus",
+    exercises: [
+      ["Hip Thrust (barbell/Smith)", "3 x 12", "60 sec", "45-65 lbs"],
+      ["Sumo Dumbbell Squat", "3 x 12", "60 sec", "25-30 lbs"],
+      ["Bulgarian Split Squat (DB)", "3 x 10/leg", "60 sec", "10-12 lbs ea"],
+      ["Cable Kickback", "3 x 12/leg", "45 sec", "10-15 lbs"],
+      ["Leg Extension Machine", "3 x 15", "45 sec", "25-35 lbs"],
+      ["Adductor Machine", "3 x 15", "45 sec", "30-40 lbs"],
+      ["Stability Ball Hamstring Curl", "3 x 12", "45 sec", "BW"]
+    ]
+  },
+  {
+    name: "Thursday",
+    dow: 4,
+    tag: "Upper B",
+    tagClass: "tag-upper",
+    focus: "Hypertrophy",
+    exercises: [
+      ["Incline Dumbbell Press", "3 x 12", "60 sec", "10-12 lbs ea"],
+      ["Single-Arm Dumbbell Row", "3 x 12/arm", "60 sec", "15-20 lbs"],
+      ["Lateral Raises (dumbbell)", "3 x 15", "45 sec", "5-8 lbs ea"],
+      ["Cable Chest Fly", "3 x 12", "45 sec", "10-15 lbs/side"],
+      ["Hammer Curl (dumbbell)", "3 x 12", "45 sec", "10 lbs ea"],
+      ["Overhead Tricep Extension (DB)", "3 x 12", "45 sec", "12-15 lbs"],
+      ["Rear Delt Fly", "3 x 15", "45 sec", "5-8 lbs ea"]
+    ]
+  },
+  {
+    name: "Friday",
+    dow: 5,
+    tag: "Lower C",
+    tagClass: "tag-lower",
+    focus: "Glute/Leg Hypertrophy",
+    exercises: [
+      ["Leg Press", "3 x 12", "60 sec", "90-110 lbs"],
+      ["Dumbbell Romanian Deadlift", "3 x 12", "60 sec", "20-25 lbs ea"],
+      ["Step-Ups (dumbbell)", "3 x 10/leg", "60 sec", "10-15 lbs ea"],
+      ["Seated Leg Curl", "3 x 12", "45 sec", "30-40 lbs"],
+      ["Cable Pull-Through", "3 x 12", "45 sec", "20-30 lbs"],
+      ["Standing Calf Raise", "3 x 15", "45 sec", "40-50 lbs"],
+      ["Plank Hold", "3 x 30-45s", "30 sec", "BW"]
+    ]
+  },
+  {
+    name: "Saturday",
+    dow: 6,
+    tag: "Upper C",
+    tagClass: "tag-upper",
+    focus: "Compound Strength",
+    exercises: [
+      ["Dumbbell Bench Press (flat)", "3 x 10", "90 sec", "12-15 lbs ea"],
+      ["Seated Cable Row", "3 x 10", "90 sec", "35-45 lbs"],
+      ["Dumbbell Overhead Press", "3 x 10", "90 sec", "10-12 lbs ea"],
+      ["Lat Pulldown (close grip)", "3 x 12", "60 sec", "40-50 lbs"],
+      ["Farmer's Carry", "3 x 40 sec", "45 sec", "20-25 lbs ea"],
+      ["Band Pull-Aparts", "3 x 20", "30 sec", "Light band"],
+      ["EZ Bar Curl", "3 x 12", "45 sec", "20-25 lbs"]
+    ]
+  },
+  {
+    name: "Sunday",
+    dow: 0,
+    tag: "REST",
+    tagClass: "tag-rest",
+    focus: "Recovery",
+    exercises: [],
+    rest: true
+  }
+];
+
+function getToday() {
+  return new Date().getDay();
+}
+
+function renderDays() {
+  const container = document.getElementById("days");
+  const today = getToday();
+
+  days.forEach(day => {
+    const isToday = day.dow === today;
+    const card = document.createElement("div");
+    card.className = "day-card" + (isToday ? " today open" : "");
+
+    let bodyHTML = "";
+
+    if (day.rest) {
+      bodyHTML = `
+        <div class="rest-content">
+          <ul>
+            <li>Foam rolling / mobility work (15-20 min)</li>
+            <li>Light stretching or yoga (optional)</li>
+            <li>Walk for active recovery</li>
+            <li>Prioritize sleep (7-8 hours)</li>
+            <li>Optional: HIIT, core circuit, or yoga class</li>
+          </ul>
+        </div>
+      `;
+    } else {
+      let tableHTML = `
+        <div class="section-label lift">${day.focus}</div>
+        <table class="exercise-table">
+          <tr><th>Exercise</th><th>Sets x Reps</th><th>Weight</th><th>Rest</th></tr>
+      `;
+      day.exercises.forEach(ex => {
+        tableHTML += `<tr>
+          <td class="exercise-name">${ex[0]}</td>
+          <td class="sets-reps">${ex[1]}</td>
+          <td class="weight-col">${ex[3] || '--'}</td>
+          <td class="rest-col">${ex[2]}</td>
+        </tr>`;
+      });
+      tableHTML += "</table>";
+
+      bodyHTML = tableHTML;
+    }
+
+    card.innerHTML = `
+      <div class="day-header" onclick="toggleDay(this)">
+        <div>
+          <span class="day-name">${day.name}</span>
+          ${isToday ? '<span class="today-badge">TODAY</span>' : ''}
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="day-tag ${day.tagClass}">${day.tag} ${!day.rest ? '- ' + day.focus : ''}</span>
+          <span class="chevron">&#9660;</span>
+        </div>
+      </div>
+      <div class="day-body">${bodyHTML}</div>
+    `;
+
+    container.appendChild(card);
+  });
+}
+
+function toggleDay(header) {
+  header.parentElement.classList.toggle("open");
+}
+
+renderDays();
+</script>
+</body>
+</html>
